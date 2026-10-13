@@ -34,6 +34,8 @@ A Grok parent reads its model sheet from `<config-home>/rules/pstack-models.md`,
 
 `inherit-parent` and `auto` remain aliases. Outside [T3](#t3-host), they use the parent's current model and effort through its native subagent primitive. In a panel they still consume one lane, but they reduce provider diversity; say so in the synthesis record.
 
+`orchestrator-inline` means the parent does the work in its own session and launches no worker. A descriptive parenthesis after this alias is explanatory text. Never turn an inline role into `inherit-parent` or `auto`. A task needing the parent's live MCP connections must stay inline unless the chosen worker route has those connections.
+
 ## T3 host
 
 A T3 Code parent records two facts once, before fan-out: the orchestration harness is T3, and the model runtime is the app running the session, Claude Code or Codex. The parent is on T3 when its own instructions name T3 Code and T3's orchestration tools respond. `T3CODE_THREAD_ID` only corroborates; a marker without working tools is a visible failure, not a T3 parent. T3 owns delegation, worktrees, and lifecycle. The runtime owns skill loading, the config home, and the model sheet. Pstack still chooses each role's provider, model, and effort, and T3's instructions govern waiting, cancellation, and re-review.
