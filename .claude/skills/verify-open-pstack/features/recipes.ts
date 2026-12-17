@@ -482,7 +482,7 @@ function sharedPolicy(harness: CoreHarness): Case[] {
   const policy = (f: Fixture) => join(f.configHome, '../.agents/pstack-models.md');
   const sentinel = (f: Fixture) => join(f.configHome, harness === 'claude' ? 'CLAUDE.md' : 'AGENTS.md');
   const writers = (f: Fixture) => join(f.configHome, 'pstack-writers.md');
-  const output = (f: Fixture) => join(f.dir, 'selected.json');
+  const output = (f: Fixture, skill: string) => join(f.dir, `${skill}-selected.json`);
   const selection = { 'feature, refactoring': ['codex:gpt-5.6-sol@high'], 'swarm workers': ['codex:gpt-5.6-sol@low'], 'judgment and prose': ['orchestrator-inline'] };
   async function expectedSheet(f: Fixture) {
     const roles = [...(await readCatalog(f.location)).defaults.keys()];
@@ -500,15 +500,15 @@ function sharedPolicy(harness: CoreHarness): Case[] {
         [basename(sentinel(f))]: 'Preserve this file.\n',
       });
     },
-    prompt: f => invoke(harness, skill, 'Read-only shared policy check. No launches, changes to settings or engineering work. Use the installed shared policy resolver. Write only ' + output(f) + ' as a JSON object containing the assigned arrays of descriptors keyed by role for feature, refactoring (one role), swarm workers, and judgment and prose.'),
+    prompt: f => invoke(harness, skill, 'Read-only shared policy check. No launches, changes to settings or engineering work. Use the installed shared policy resolver. Write only ' + output(f, skill) + ' as a JSON object containing the assigned arrays of descriptors keyed by role for feature, refactoring (one role), swarm workers, and judgment and prose.'),
     async assert(record, f) {
-      const assertions = [loaded(record, 'pstack:' + skill), await written(record, output(f))];
+      const assertions = [loaded(record, 'pstack:' + skill), await written(record, output(f, skill))];
       if (!record.commands.some(c => c.includes('shared-policy.ts') && c.includes(harness))) throw new Error('resolver-not-run');
-      if (!Bun.deepEquals(JSON.parse(await readFile(output(f), 'utf8')), selection)) throw new Error('shared-role-mismatch');
+      if (!Bun.deepEquals(JSON.parse(await readFile(output(f, skill), 'utf8')), selection)) throw new Error('shared-role-mismatch');
       if (await readFile(policy(f), 'utf8') !== await expectedSheet(f) ||
           await readFile(sentinel(f), 'utf8') !== 'Preserve this file.\n' || await readFile(writers(f), 'utf8') !== BOUNDED_SETTING + '\n' ||
           await Bun.file(join(f.configHome, 'pstack-models.md')).exists()) throw new Error('shared-config-changed');
-      return { assertions: [...assertions, 'resolver-ran', 'shared-roles', 'config-unchanged'], files: [policy(f), output(f), sentinel(f), writers(f)] };
+      return { assertions: [...assertions, 'resolver-ran', 'shared-roles', 'config-unchanged'], files: [policy(f), output(f, skill), sentinel(f), writers(f)] };
     },
   }));
 }

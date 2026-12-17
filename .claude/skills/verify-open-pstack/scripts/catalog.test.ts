@@ -522,12 +522,17 @@ test.each(['claude', 'codex'] as const)('%s shared policy requires resolver evid
   await setup!.prepare!(f);
   const roles = await sheet(join(f.dir, 'home/.agents/pstack-models.md'));
   const result = Object.fromEntries([...roles].filter(([key]) => ['feature, refactoring', 'swarm workers', 'judgment and prose'].includes(key)));
-  await writeFile(join(f.dir, 'selected.json'), JSON.stringify(result));
+  expect(setup!.prompt(f)).toContain(join(f.dir, 'setup-pstack-selected.json'));
+  expect(consume!.prompt(f)).toContain(join(f.dir, 'poteto-mode-selected.json'));
+  await writeFile(join(f.dir, 'setup-pstack-selected.json'), JSON.stringify(result));
   const run = record(harness, 'pstack:setup-pstack');
   await expect(setup!.assert(run, f)).rejects.toThrow('resolver-not-run');
   run.commands.push('bun shared-policy.ts ' + harness);
   expect((await setup!.assert(run, f)).assertions).toContain('shared-roles');
   run.skills = ['pstack:poteto-mode'];
+  await consume!.prepare!(f);
+  await expect(consume!.assert(run, f)).rejects.toThrow('fixture-file-missing:');
+  await writeFile(join(f.dir, 'poteto-mode-selected.json'), JSON.stringify(result));
   expect((await consume!.assert(run, f)).assertions).toContain('config-unchanged');
   await writeFile(join(f.configHome, 'pstack-models.md'), 'duplicate');
   await expect(consume!.assert(run, f)).rejects.toThrow('shared-config-changed');
