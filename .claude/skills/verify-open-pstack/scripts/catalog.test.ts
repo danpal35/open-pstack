@@ -514,3 +514,21 @@ test('each provider writer case puts its setting line in the sheet only for an o
     await expect(c.assert(run, f)).rejects.toThrow('writer-sandbox:');
   }
 });
+
+test.each(['claude', 'codex'] as const)('%s shared policy requires resolver evidence and unchanged files', async harness => {
+  const f = await fixture(harness);
+  f.configHome = join(f.dir, 'home', '.' + harness);
+  const [setup, consume] = recipe('shared-policy', harness);
+  await setup!.prepare!(f);
+  const roles = await sheet(join(f.dir, 'home/.agents/pstack-models.md'));
+  const result = Object.fromEntries([...roles].filter(([key]) => ['feature, refactoring', 'swarm workers', 'judgment and prose'].includes(key)));
+  await writeFile(join(f.dir, 'selected.json'), JSON.stringify(result));
+  const run = record(harness, 'pstack:setup-pstack');
+  await expect(setup!.assert(run, f)).rejects.toThrow('resolver-not-run');
+  run.commands.push('bun shared-policy.ts ' + harness);
+  expect((await setup!.assert(run, f)).assertions).toContain('shared-roles');
+  run.skills = ['pstack:poteto-mode'];
+  expect((await consume!.assert(run, f)).assertions).toContain('config-unchanged');
+  await writeFile(join(f.configHome, 'pstack-models.md'), 'duplicate');
+  await expect(consume!.assert(run, f)).rejects.toThrow('shared-config-changed');
+});

@@ -253,3 +253,7 @@ MIT. Three upstream LICENSE files are preserved:
 - [LICENSE](../LICENSE) — pstack (Lauren Tan)
 - [LICENSE-cursor-team-kit](../LICENSE-cursor-team-kit) — Cursor (covers the `deslop` and `thermo-nuclear-code-quality-review` skills)
 - [LICENSE-superpowers](../LICENSE-superpowers) — superpowers, Jesse Vincent (covers the vendored `hooks/run-hook.cmd`)
+
+## Shared role policy for Claude Code and Codex
+
+Ask setup to enable shared policy. Both parents, including T3, read `~/.agents/pstack-models.md` before dispatch. The [setup procedure](../plugins/pstack/skills/setup-pstack/SKILL.md#shared-setup) preserves exact roles and keeps machine permissions local. An empty `pstack-writers.md` in each app's config directory opts into strict loading with bounded permissions. Keep this file when moving or restoring the policy. A machine without either file retains the original setup behavior. Back up existing files before migrating and retire imports and mirrors only after both parents validate the same policy. To roll back, restore the previous per-app files and plugin before removing the shared files.

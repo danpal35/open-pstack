@@ -45,6 +45,8 @@ export function classify(files: ChangedFile[], registry: Registry): Selection {
     }
     if (T3_PATHS.includes(path)) ['t3:dispatch', 't3:setup'].forEach(f => features.add(f));
     const sharedRecipe = path === '.claude/skills/verify-open-pstack/features/recipes.ts';
+    if (sharedRecipe || path.endsWith('/shared-policy.ts') || path.endsWith('/provider-dispatch.md') ||
+        path.endsWith('/setup-pstack/SKILL.md') || path.endsWith('/poteto-mode/SKILL.md')) both('shared-policy');
     if (sharedRecipe) both('catalog', 'writers', ...WRITER_PROVIDERS.map(provider => `writers:${provider}`), 'shipped-tools:watch-pr');
     const catalog = registry.catalog.some(p => matches(path, p));
     if (catalog) { both('catalog', 'setup', 'runner'); grok(); covered = true; }

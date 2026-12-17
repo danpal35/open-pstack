@@ -61,7 +61,8 @@ async function setupFile(path: string) {
 export async function snapshotSetup(): Promise<SetupSnapshot> {
   const directories = new Set([join(process.env.HOME!, '.claude'), join(process.env.HOME!, '.codex'),
     process.env.CLAUDE_CONFIG_DIR, process.env.CODEX_HOME].filter((directory): directory is string => !!directory).map(directory => resolve(directory)));
-  const paths = [...directories].flatMap(directory => ['pstack-models.md', 'CLAUDE.md', 'AGENTS.md'].map(name => join(directory, name)));
+  const paths = [...directories].flatMap(directory => ['pstack-models.md', 'pstack-writers.md', 'CLAUDE.md', 'AGENTS.md'].map(name => join(directory, name)));
+  paths.push(join(process.env.HOME!, '.agents/pstack-models.md'));
   paths.push(join(resolve(grokHome(process.env)), 'rules/pstack-models.md'));
   const snapshot: SetupSnapshot = [];
   for (const path of paths) {
@@ -84,9 +85,9 @@ export async function restoreSetup(snapshot: SetupSnapshot): Promise<void> {
   }
   for (const { path, bytes, mode, link } of snapshot) {
     if (link !== undefined) continue;
-    await setupFile(path);
+    const info = await setupFile(path);
     if (bytes === undefined) await rm(path, { force: true });
-    else await writeFile(path, bytes, { mode });
+    else if (!info || !(await readFile(path)).equals(bytes)) await writeFile(path, bytes, { mode });
   }
   for (const { path, bytes, link, target } of snapshot) {
     if (link !== undefined) {

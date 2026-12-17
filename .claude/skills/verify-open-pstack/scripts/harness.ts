@@ -17,7 +17,7 @@ export function t3Settings(location: string, instances: Record<string, unknown>)
   return { providerInstances: { ...instances, claudeAgent: { driver: 'claudeAgent',
     config: { launchArgs: `--plugin-dir '${location}' --settings '{"enabledPlugins":{"pstack@open-pstack":false}}'` } } } };
 }
-const setupFeature = (feature: string): boolean => feature === 'setup' || feature === 'skill-invocation:setup-pstack';
+const setupFeature = (feature: string): boolean => feature === 'shared-policy' || feature === 'setup' || feature === 'skill-invocation:setup-pstack';
 export function launch(harness: Exclude<Harness, 't3' | 'grok'>, workspace: string, options: { cwd: string; addDirs: string[]; codexSandbox?: 'danger-full-access'; claudePermission?: 'bypassPermissions' }): string[] {
   const addDirs = options.addDirs.flatMap(dir => ['--add-dir', dir]);
   return harness === 'claude'
@@ -197,29 +197,36 @@ export class MacDriver implements Driver {
     for (const { installation, features } of plans) {
       const { harness, home } = installation, workspace = join(home, 'workspace');
       if (await sourceDigest(workspace) !== installation.sourceHash) throw new Error('Pinned source changed before exercise');
-      const env = isolatedEnv(home);
       for (const { feature, cases } of features) {
+        const env = isolatedEnv(home);
         const slug = feature.replace(/[^a-z0-9-]/g, '-'), dir = join(home, 'fixtures', slug), records = join(receipt.artifactRoot, 'sessions', harness, slug);
         for (const path of [dir, records]) await mkdir(path, { recursive: true, mode: 0o700 });
         const fixture: Fixture = { harness, dir, workspace, location: installation.location, run: this.candidate(home),
           configHome: harness === 'codex' ? env.CODEX_HOME! : harness === 'grok' ? grokHome(env) : env.CLAUDE_CONFIG_DIR ?? join(env.HOME!, '.claude') };
+        if (harness !== 'grok') {
+          env.PSTACK_FIXTURE_HOME = join(dir, 'policy-home');
+          fixture.configHome = join(env.PSTACK_FIXTURE_HOME, harness === 'codex' ? '.codex' : '.claude');
+          await mkdir(fixture.configHome, { recursive: true, mode: 0o700 });
+        }
         const assertions: string[] = [], evidence: string[] = [];
         if (setupFeature(feature)) this.setup = await snapshotSetup();
         try {
           for (const c of cases) {
             await c.prepare?.(fixture);
+            const prompt = c.prompt(fixture) + (env.PSTACK_FIXTURE_HOME && setupFeature(feature)
+              ? ' This verification uses PSTACK_FIXTURE_HOME=' + env.PSTACK_FIXTURE_HOME + '. Use this environment value for all pstack commands and setup files, including the app directory ' + fixture.configHome + '. Never edit daily configuration.' : '');
             const stdout = join(records, `${c.id}.jsonl`), stderr = join(records, `${c.id}.stderr`), cwd = c.cwd === 'workspace' ? workspace : dir;
             const started = Date.now(), thread = join(records, `${c.id}.thread.json`);
             let exitCode = 0, native: string[] = [];
-            if (harness === 'grok') ({ exitCode, files: native } = await grokSession({ location: installation.location, tree: installation.treeHash, cwd, env, prompt: c.prompt(fixture),
+            if (harness === 'grok') ({ exitCode, files: native } = await grokSession({ location: installation.location, tree: installation.treeHash, cwd, env, prompt,
               transcript: stdout, stderr, prefix: join(records, c.id) }));
             else if (harness === 't3') {
               const operatorSettings = sha256(await readFile(T3_OPERATOR_SETTINGS()));
-              await this.t3Thread(installation.location, cwd, join(home, 'server', `${slug}.${c.id}`), env, c.prompt(fixture), await c.t3Instances?.(fixture) ?? {}, { thread, stderr, transcript: stdout });
+              await this.t3Thread(installation.location, cwd, join(home, 'server', `${slug}.${c.id}`), env, prompt, await c.t3Instances?.(fixture) ?? {}, { thread, stderr, transcript: stdout });
               if (sha256(await readFile(T3_OPERATOR_SETTINGS())) !== operatorSettings) throw new Error(`${harness}/${feature}/${c.id}: t3-operator-settings-changed`);
             }
             else exitCode = await this.record(launch(harness, workspace, { cwd, addDirs: cwd === dir ? [] : [dir], codexSandbox: c.codexSandbox, claudePermission: c.claudePermission }),
-              { cwd, env, input: sessionInput(harness, c.prompt(fixture)), stdout, stderr });
+              { cwd, env, input: sessionInput(harness, prompt), stdout, stderr });
             evidence.push(stdout, ...harness === 't3' ? [thread] : [], ...native, ...(await stat(stderr)).size ? [stderr] : []);
             let record: SessionRecord, result;
             try {

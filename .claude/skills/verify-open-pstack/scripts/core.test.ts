@@ -108,7 +108,7 @@ describe('registry and ownership', () => {
   });
   test('poteto-mode SKILL.md also reaches the Claude agent that preloads it', () => {
     const s = classify([{ filename: 'plugins/pstack/skills/poteto-mode/SKILL.md' }], registry);
-    expect(s.features).toEqual(withGrok([...both('skill-invocation:poteto-mode'), 'claude:agent-preload:poteto-agent']));
+    expect(s.features).toEqual(withGrok([...both('skill-invocation:poteto-mode', 'shared-policy'), 'claude:agent-preload:poteto-agent']));
   });
   const CATALOG = 'plugins/pstack/skills/poteto-mode/references/model-catalog.md';
   test('catalog-only changes select catalog, setup and runner and no skill check', () => {
@@ -242,7 +242,7 @@ describe('registry and ownership', () => {
   });
   test('the shared recipe implementation reaches every implemented recipe and preserves project proof', () => {
     const path = '.claude/skills/verify-open-pstack/features/recipes.ts';
-    const expected = [...both('catalog', 'setup', 'runner', 'shipped-tools', 'shipped-tools:watch-pr', 'hook:startup', 'project-skill', 'writers',
+    const expected = [...both('shared-policy', 'catalog', 'setup', 'runner', 'shipped-tools', 'shipped-tools:watch-pr', 'hook:startup', 'project-skill', 'writers',
       ...WRITER_PROVIDERS.map(provider => `writers:${provider}`),
       ...registry.skills.map(skill => `skill-invocation:${skill}`)), 'claude:agent-preload:poteto-agent', 'grok:dispatch', 'grok:setup', 't3:dispatch', 't3:setup'].sort();
     for (const file of [{ filename: path }, { filename: 'docs/moved.md', previous_filename: path }]) {

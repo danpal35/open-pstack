@@ -246,8 +246,10 @@ describe('isolated harness boundaries', () => {
     const receipt = newReceipt(111, 'a'.repeat(40), 'b'.repeat(40), false, root);
     receipt.runFeatures = [`${harness}:setup`];
     receipt.installations = [{ harness, home, location: join(workspace, 'plugins/pstack'), sha: receipt.sha, cliVersion: 'test', pluginVersion: 'test', treeHash: await treeHash(join(workspace, 'plugins/pstack')), sourceHash: await sourceDigest(workspace) }];
-    const driver = new MacDriver(command, async args => {
+    const driver = new MacDriver(command, async (args, options) => {
       expect(args[0]).toBe(harness);
+      expect(options.env.PSTACK_FIXTURE_HOME).toBe(join(home, 'fixtures/setup/policy-home'));
+      expect(options.env.HOME).toBe(root);
       await writeFile(join(config, instructions), 'changed by setup');
       await writeFile(join(config, 'pstack-models.md'), 'created by setup');
       if (harness === 'codex') await writeFile(join(config, 'CLAUDE.md'), 'created by setup');

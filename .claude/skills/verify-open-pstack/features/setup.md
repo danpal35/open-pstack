@@ -1,5 +1,9 @@
 # Setup and model configuration
 
+## Shared policy
+
+Use `claude:shared-policy` and `codex:shared-policy` to run the installed setup check and a separate consuming skill. Both must invoke the resolver, preserve local permissions and global files, and report the pinned, mixed-effort and inline assignments. The harness sets `PSTACK_FIXTURE_HOME` to a private directory for Claude, T3 and Codex. Daily configuration snapshots are recovery guards only.
+
 ## Sub-features
 
 Installed setup invocation, harness-to-provider mapping, generated routing/model preferences, unavailable-provider handling, and changed configuration references.

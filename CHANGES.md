@@ -3,6 +3,10 @@
 Open Pstack lands on green: Mergify merges a ready PR to main once verify and exact-head live-gate pass and no review thread is unresolved, and a workflow resolves Unfret's own threads. A PR that touches `.github/` or the Mergify config also waits for Unfret, and workflow changes require operator queueing.
 This port applies the Cursor → Claude Code substitutions in skill bodies. Earlier drafts left them flagged; this revision resolves them. A later pass added a Codex build that shares the same skills; see [Codex port](#codex-port) below.
 
+## 1.22.0-dan.1 shares role assignments across Claude Code and Codex
+
+This fork reads a shared model sheet before delegation. Setup preserves the chosen effort for each role, keeps inline work in the parent and stores writer permissions separately for each app. Missing or invalid shared assignments stop dispatch. Verification exercises shared policy in a temporary directory.
+
 ## 1.22.0 syncs to Cursor pstack 0.15.50 and deepens T3 Code support
 
 **T3 instance and effort option from the snapshot (#311, #283).** On a T3 parent, a lane's T3 instance and effort option now come from `orchestrator_capabilities`, not from a fixed list. A candidate instance has the lane's `driverKind`, can run a child task, has no constraints, and lists the resolved model. The model's option named `effort`, `reasoningEffort` or `thought_level` must list the requested effort, and the request passes that option alone. The inherited instance wins when it qualifies, and otherwise the first qualifying instance in snapshot order does, so two enabled Antigravity pools no longer block a lane. Antigravity lanes pass the catalog model ID with `thought_level`, never the CLI model that carries the effort. Muse lanes now run on T3's `muse` driver, such as an enabled `muse_pool` beside a disabled `muse`, and never on the `codex` instance that also lists Muse models. An unregistered pair also runs on the T3 route.

@@ -10,6 +10,7 @@ The ownership table below says which features a changed path reaches. `SKILL.md`
 | `shared` | All listed skills, setup, runner, shipped tools, and `hook:startup` in both harnesses, and Claude's `agent-preload:poteto-agent`; a version-only manifest change reaches less, as described below |
 | `catalog` | The generated model catalog and native agents, and the registry sources: `catalog`, `setup`, and `runner`, and no skill check; a provider adapter under `runner/providers/` also reaches `writers:<provider>`, or `writers` when no writer case names that provider |
 | `assets` | Installed UI/resource surface for each actual consumer found in the pinned plugin manifests |
+| `shared-policy` | Installed shared setup check and consuming skill in both apps, with isolated fixture homes |
 | `setup` | Installed setup/model configuration with byte-exact daily Claude file restoration before publication |
 | `runner` | Installed parent invoking real configured provider lanes |
 | `tools` | Installed parent invoking the changed shipped CLI: `shipped-tools:watch-pr` for `watch-pr` and its dependency bootstrap, `shipped-tools` for the rest |

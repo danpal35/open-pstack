@@ -6,6 +6,15 @@ pstack model choices are provider-qualified descriptors:
 <provider>:<model>@<effort>
 ```
 
+## Shared policy
+
+Before choosing a role, the Claude Code or Codex parent (including under T3) runs `bun "<installed poteto-mode>/scripts/runner/shared-policy.ts" claude` or the same command with `codex`. Resolve the script from this installed reference. Check once per dispatch batch. Children use the resolved assignment.
+
+- `shared` reads `~/.agents/pstack-models.md` on demand. Use the ordered entries in `roles` exactly. Skip effort adjustments, role defaults, alias migrations, older imports and mirrors. An explicit user override applies only to the requested task. An inline assignment launches no child.
+- Apply only the current parent's `writers` from `<config-home>/pstack-writers.md`. Missing permission means bounded access. Never copy writer permissions between apps or machines. Route and verify locally using the rules below.
+- On any error, missing role, unavailable model or rejected effort, name the blocked assignment and stop that dispatch. Never fill it from defaults. A missing shared file with a local writer file is an error even when that file is empty.
+- Only `legacy` permits the per-app sheets and defaults below. If the operator requires shared policy, stop on `legacy` too. For first-time shared setup use [setup-pstack](../../setup-pstack/SKILL.md#shared-setup).
+
 ## Model catalog
 
 The generated [model catalog](model-catalog.md) holds the model facts: the model matrix, kept predecessors and rolling aliases, the route table, provider notes, and role defaults. Match a descriptor's `(provider, model)` there.
@@ -136,7 +145,7 @@ Provider-specific preflight details, state paths, and host prerequisites are in 
 
 ### Writer sandbox
 
-A model sheet may hold setting lines that are not roles, one per provider at most: `<provider> writer sandbox: full-access` or `<provider> writer sandbox: bounded`, such as `codex writer sandbox: full-access`. Read them once, from the same sheet as the roles. Append `--writer-sandbox full-access` only when the line for the lane's provider says `full-access` and the lane is an external `isolated-write` lane of that provider. Without the line, or with `bounded`, pass no `--writer-sandbox`. Never pass it for a read-only lane or a provider whose line does not say `full-access`.
+In legacy mode a model sheet may hold setting lines that are not roles, one per provider at most: `<provider> writer sandbox: full-access` or `<provider> writer sandbox: bounded`, such as `codex writer sandbox: full-access`. Read them once, from the same sheet as the roles. Append `--writer-sandbox full-access` only when the line for the lane's provider says `full-access` and the lane is an external `isolated-write` lane of that provider. Without the line, or with `bounded`, pass no `--writer-sandbox`. Never pass it for a read-only lane or a provider whose line does not say `full-access`.
 
 A provider whose Access modes cell in the [route table](model-catalog.md#routes) lists `isolated-write` has a writer that a sandbox confines to the lane's worktree, so it writes without a setting line. A provider whose cell lists only `isolated-write-full-access` has no confined writer: it writes only when its line says `full-access`, and the runner refuses its `isolated-write` lane before launch otherwise. A native lane is unchanged: a Codex writer on a Codex parent stays on `spawn_agent` with the parent's sandbox, and the setting never moves a native lane to the runner. Never add the flag, or retry with it, after a sandbox failure; only the sheet opts in. Full access means nothing stops the writer from writing outside its worktree, including the main repository's shared Git state. A dedicated worktree keeps the writer's files apart, but it confines nothing, and a linked worktree shares the main repository's Git state.
 

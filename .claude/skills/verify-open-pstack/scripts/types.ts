@@ -1,4 +1,4 @@
-export const REPO = 'ericlitman/open-pstack';
+export const REPO = 'danpal35/open-pstack';
 export const HARNESSES = ['claude', 'codex'] as const;
 export type CoreHarness = typeof HARNESSES[number];
 export const LIVE_HARNESSES = [...HARNESSES, 't3', 'grok'] as const;

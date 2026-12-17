@@ -180,12 +180,16 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const [run, repo, harness, claudeSource, codexSource] = process.argv.slice(2);
 const dirs = [...new Set([path.join(process.env.HOME, '.claude'), path.join(process.env.HOME, '.codex'), process.env.CLAUDE_CONFIG_DIR, process.env.CODEX_HOME, claudeSource, codexSource].filter(Boolean))];
-const targets = dirs.flatMap(dir => ['pstack-models.md', 'CLAUDE.md', 'AGENTS.md'].map(file => path.resolve(dir, file)));
+const targets = dirs.flatMap(dir => ['pstack-models.md', 'pstack-writers.md', 'CLAUDE.md', 'AGENTS.md'].map(file => path.resolve(dir, file)));
+targets.push(path.join(process.env.HOME, '.agents/pstack-models.md'));
 for (const [i, target] of targets.entries()) if (fs.existsSync(target)) fs.copyFileSync(target, path.join(run, 'daily', String(i)));
 fs.writeFileSync(path.join(run, 'run.json'), JSON.stringify({harness, home: process.env.HOME, user: process.env.USER || '', sha: cp.execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), targets}, null, 2));
 JS
 printf 'Prepared private run: %s\n' "$run"
 printf 'Keep HOME and USER unchanged. In an operator terminal:\ncd %q\n' "$run/workspace"
+ln -s "$run/claude # config" "$run/.claude"
+ln -s "$run/codex # config" "$run/.codex"
+printf 'export PSTACK_FIXTURE_HOME=%q\n' "$run"
 printf 'export CLAUDE_CONFIG_DIR=%q CODEX_HOME=%q\n' "$run/claude # config" "$run/codex # config"
 if [ "$harness" = claude ]; then
   printf 'claude --plugin-dir %q\n' "$repo/plugins/pstack"

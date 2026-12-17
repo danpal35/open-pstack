@@ -1,9 +1,24 @@
 ---
 name: setup-pstack
-description: Configure pstack's provider-qualified models, per-family requested effort, and parent-owned routes per role. Verifies the assigned native and external lanes before writing the override sheet. Use for /setup-pstack, "configure pstack models", or changing pstack's model choices.
+description: Configure pstack's provider-qualified models, per-role or per-family requested effort, and parent-owned routes per role. Verifies the assigned native and external lanes before writing the override sheet. Use for /setup-pstack, "configure pstack models", or changing pstack's model choices.
 ---
 
 # Setup pstack
+
+## Shared setup
+
+Establish the parent as in step 1. Claude Code and Codex (including T3) must run the installed [shared policy check](../poteto-mode/references/provider-dispatch.md#shared-policy) before any other setup step. In verification, use the [fixture paths](../poteto-mode/references/codex-tools.md#harness-config-homes) for all pstack files. Stop on errors and identify the file or role. Never silently reset an existing policy.
+
+For `shared` or an explicit request to enable shared policy, follow only this section. A read-only check runs the resolver and reports the selected roles and local settings without writes or launches. For configuration:
+
+1. Use `~/.agents/pstack-models.md` for assignments and `<config-home>/pstack-writers.md` for this app's writer settings. Create the local file even when empty to require the shared sheet. Never modify global instructions, import a sheet, write a mirror or copy permissions. On first migration compare existing assignments before selecting the source. Ask about conflicting values. Require an explicit choice for any missing role.
+2. Keep all ordered descriptors, including kept predecessors, pinned exactly per role and lane. Allow different efforts for the same model. A sole `orchestrator-inline` means no launch or probe. A shared file contains Markdown headings, blank lines and one `role: provider:model@effort, ...` line per catalog role. Keep the current bytes on an unchanged rerun. Apply only requested changes. Validate the proposed sheet on stdin with `bun "<installed poteto-mode>/scripts/runner/shared-policy.ts" check`.
+3. Apply step 3's writer capability checks and step 5's parent-specific route and probe rules to every distinct provider, model and effort combination. Missing local grants are bounded. Never infer full access. Report any failure and leave both files untouched. Validate separately on each app and machine.
+4. Show the diff and destinations. Confirm changed values before writing. Snapshot both files including absence, check for concurrent edits, atomically replace only changed files and rerun the resolver. Verify exact readback. Restore both original states on failure. Use step 9 for the live check. Stop here.
+
+## Legacy setup
+
+Only for Grok or an unconfigured parent returning `legacy` without a shared policy requirement. When a fixture is active use the resolver's `config` directory for all setup reads and writes.
 
 Configure one portable model sheet for the current parent harness. Read [`provider-dispatch.md`](../poteto-mode/references/provider-dispatch.md) and the [model catalog](../poteto-mode/references/model-catalog.md) before probing or writing anything. The dispatch rules, descriptor grammar, and the catalog's model matrix, kept predecessors, and route table are the contract. Choose one requested effort per assigned matrix family. Do not add a second configuration file, a runtime resolver, or a weaker-model fallback.
 

@@ -4,6 +4,8 @@ pstack skills retain Claude Code tool language (`Skill`, `Agent`, `AskUserQuesti
 
 ## Harness config homes
 
+First check [shared policy](provider-dispatch.md#shared-policy). In shared mode only writer permissions use the app config home. Skip the import and mirror rules. For isolated verification, a nonempty absolute `PSTACK_FIXTURE_HOME` redirects pstack policy and setup files only to its `.agents` and `.claude` or `.codex` subdirectories. Keep native login locations unchanged.
+
 Resolve the current parent's config home once: Claude Code uses nonempty `CLAUDE_CONFIG_DIR`, otherwise `$HOME/.claude`; Codex uses nonempty `CODEX_HOME`, otherwise `$HOME/.codex`; Grok uses nonempty `GROK_HOME`, otherwise `$HOME/.grok`. The equivalent quoted shell expressions are:
 
 ```bash

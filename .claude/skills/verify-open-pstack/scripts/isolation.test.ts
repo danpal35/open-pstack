@@ -114,7 +114,8 @@ describe('setup-only snapshot and restoration', () => {
     }
     await mkdir(join(root, '.grok/rules'), { recursive: true });
     const snapshot = await snapshotSetup();
-    expect(snapshot).toHaveLength(13);
+    expect(snapshot).toHaveLength(18);
+    await mkdir(join(root, ".agents"));
     for (const { path } of snapshot) await writeFile(path, 'setup mutation');
     await restoreSetup(snapshot);
     for (const directory of directories) {
@@ -123,7 +124,9 @@ describe('setup-only snapshot and restoration', () => {
     }
     expect(await Bun.file(join(root, '.grok/rules/pstack-models.md')).exists()).toBe(false);
     process.env.CLAUDE_CONFIG_DIR = directories[0]; process.env.CODEX_HOME = directories[1];
-    expect(await snapshotSetup()).toHaveLength(7);
+    expect(await snapshotSetup()).toHaveLength(10);
+    expect(await Bun.file(join(root, '.agents/pstack-models.md')).exists()).toBe(false);
+    expect(await Bun.file(join(claude, 'pstack-writers.md')).exists()).toBe(false);
   });
 
   test('an empty GROK_HOME snapshots the default Grok sheet, as setup resolves it', async () => {
