@@ -57,7 +57,7 @@
     "plugins/pstack/agents/pstack-haiku-5-5-max.md"
   ],
   "assets": ["plugins/pstack/assets/**"],
-  "setup": ["plugins/pstack/skills/setup-pstack/SKILL.md"],
+  "setup": ["plugins/pstack/skills/setup-pstack/SKILL.md", "tests/setup-config-home-repro.sh"],
   "runner": [
     "plugins/pstack/skills/poteto-mode/scripts/runner/**"
   ],

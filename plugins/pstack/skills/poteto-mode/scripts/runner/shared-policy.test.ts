@@ -17,6 +17,7 @@ test("keeps older exact pins, panel order, inline work and per-role effort", () 
   expect(roles["swarm workers"]).toEqual(["codex:gpt-5.6-sol@low"]);
   expect(roles["arena runners"]).toEqual(["claude:opus@medium", "codex:gpt-5.6-sol@high"]);
   expect(roles["judgment and prose"]).toEqual(["orchestrator-inline"]);
+  expect(assignments(sheet.replace("orchestrator-inline", "orchestrator-inline (no spawn, stay in-session)"))).toEqual(roles);
 });
 
 test("never completes a partial sheet from defaults or imports permissions", () => {

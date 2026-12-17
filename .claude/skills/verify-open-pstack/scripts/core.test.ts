@@ -270,6 +270,10 @@ describe('registry and ownership', () => {
     const catalog = registry.catalog[0]!;
     expect(classify([{ filename: catalog }], overlapping)).toEqual(classify([{ filename: catalog }], registry));
   });
+  test('setup reproduction changes reach both installed setup checks', () => {
+    const features = classify([{ filename: 'tests/setup-config-home-repro.sh' }], registry).features;
+    for (const feature of both('setup')) expect(features).toContain(feature);
+  });
   test('ordinary repository documentation selects no harnesses', () => {
     const s = classify([{ filename: 'README.md' }, { filename: 'docs/guide.md' }], registry);
     expect(s.noRuntime).toBe(true);

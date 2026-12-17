@@ -194,7 +194,7 @@ printf 'export CLAUDE_CONFIG_DIR=%q CODEX_HOME=%q\n' "$run/claude # config" "$ru
 if [ "$harness" = claude ]; then
   printf 'claude --plugin-dir %q\n' "$repo/plugins/pstack"
 else
-  printf 'codex plugin marketplace add ericlitman/open-pstack --ref %q\n' "$(git -C "$repo" rev-parse HEAD)"
+  printf 'codex plugin marketplace add danpal35/open-pstack --ref %q\n' "$(git -C "$repo" rev-parse HEAD)"
   printf 'codex plugin add pstack@open-pstack\ncodex\n'
 fi
 printf 'Invoke /setup-pstack; permit writes only under the redirected config dirs.\n'
